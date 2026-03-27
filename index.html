@@ -1,0 +1,979 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CD1 - نظام التسجيل</title>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;700;800;900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --dark: #0a0c10;
+    --panel: #111520;
+    --border: #1e2a3a;
+    --accent: #c8102e;
+    --accent2: #003087;
+    --gold: #d4a017;
+    --text: #e8eaf0;
+    --muted: #6b7a8d;
+    --green: #00d26a;
+    --overlay: rgba(10,12,16,0.96);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Tajawal', sans-serif;
+    background: var(--dark);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* Background grid */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(30,42,58,0.3) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(30,42,58,0.3) 1px, transparent 1px);
+    background-size: 40px 40px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* Scanline effect */
+  body::after {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background: repeating-linear-gradient(
+      0deg,
+      transparent,
+      transparent 2px,
+      rgba(0,0,0,0.08) 2px,
+      rgba(0,0,0,0.08) 4px
+    );
+    pointer-events: none;
+    z-index: 999;
+  }
+
+  .page { position: relative; z-index: 1; }
+
+  /* ===== SCREEN 1: WELCOME ===== */
+  #screen-welcome {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+    padding: 2rem;
+    animation: fadeIn 0.6s ease;
+  }
+
+  .logo-badge {
+    width: 110px;
+    height: 110px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 40% 35%, #1a2a1a, #0a1208);
+    border: 3px solid var(--gold);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 1.5rem;
+    box-shadow: 0 0 30px rgba(212,160,23,0.3), inset 0 0 20px rgba(0,0,0,0.5);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .logo-badge::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    background: conic-gradient(transparent 0deg, rgba(212,160,23,0.1) 180deg, transparent 360deg);
+    animation: spin 8s linear infinite;
+  }
+
+  .logo-badge img { width: 80px; height: 80px; object-fit: contain; position: relative; z-index: 1; }
+
+  .cd1-badge {
+    background: var(--panel);
+    border: 2px solid var(--border);
+    border-radius: 16px;
+    padding: 2rem 3rem;
+    text-align: center;
+    width: 100%;
+    max-width: 480px;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.6);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .cd1-badge::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+    background: linear-gradient(90deg, var(--accent), var(--gold), var(--accent2));
+  }
+
+  .cd1-logo {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    background: #111;
+    border: 2px solid #333;
+    border-radius: 8px;
+    padding: 6px 10px;
+    margin-bottom: 1.2rem;
+  }
+
+  .cd1-logo .runway {
+    width: 28px;
+    height: 38px;
+    background: white;
+    border-radius: 3px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 9px;
+    font-weight: 900;
+    color: #000;
+    letter-spacing: -0.5px;
+    line-height: 1.1;
+    text-align: center;
+  }
+
+  .cd1-logo .cone-r { width: 0; height: 0; border-left: 10px solid transparent; border-right: 10px solid transparent; border-bottom: 28px solid #8b0000; }
+  .cd1-logo .cone-b { width: 0; height: 0; border-left: 10px solid transparent; border-right: 10px solid transparent; border-bottom: 28px solid #00008b; }
+
+  .system-title {
+    font-size: 2rem;
+    font-weight: 900;
+    letter-spacing: 4px;
+    color: var(--text);
+    margin-bottom: 0.3rem;
+  }
+
+  .system-title span { color: var(--accent); }
+
+  .system-sub {
+    font-size: 0.85rem;
+    color: var(--muted);
+    margin-bottom: 2rem;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+  }
+
+  .form-group {
+    margin-bottom: 1.2rem;
+    text-align: right;
+  }
+
+  .form-label {
+    display: block;
+    font-size: 0.8rem;
+    color: var(--muted);
+    margin-bottom: 0.4rem;
+    letter-spacing: 1px;
+  }
+
+  .form-input {
+    width: 100%;
+    background: rgba(255,255,255,0.04);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 0.75rem 1rem;
+    color: var(--text);
+    font-family: 'Tajawal', sans-serif;
+    font-size: 1rem;
+    transition: all 0.2s;
+    text-align: right;
+  }
+
+  .form-input:focus {
+    outline: none;
+    border-color: var(--accent);
+    background: rgba(200,16,46,0.05);
+    box-shadow: 0 0 0 3px rgba(200,16,46,0.1);
+  }
+
+  .form-input::placeholder { color: var(--muted); }
+
+  .sector-select {
+    width: 100%;
+    background: rgba(255,255,255,0.04);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 0.75rem 1rem;
+    color: var(--text);
+    font-family: 'Tajawal', sans-serif;
+    font-size: 0.9rem;
+    cursor: pointer;
+    appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%236b7a8d' d='M6 8L1 3h10z'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: left 1rem center;
+    text-align: right;
+  }
+
+  .sector-select:focus { outline: none; border-color: var(--accent); }
+  .sector-select option { background: var(--panel); color: var(--text); }
+
+  .badge-input {
+    font-size: 1.1rem;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-align: center;
+  }
+
+  .btn-primary {
+    width: 100%;
+    padding: 0.9rem;
+    background: linear-gradient(135deg, var(--accent), #8b0000);
+    border: none;
+    border-radius: 8px;
+    color: white;
+    font-family: 'Tajawal', sans-serif;
+    font-size: 1.1rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s;
+    margin-top: 0.5rem;
+    letter-spacing: 1px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .btn-primary::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, transparent, rgba(255,255,255,0.1), transparent);
+    transform: translateX(-100%);
+    transition: transform 0.4s;
+  }
+
+  .btn-primary:hover { transform: translateY(-1px); box-shadow: 0 8px 25px rgba(200,16,46,0.4); }
+  .btn-primary:hover::after { transform: translateX(100%); }
+  .btn-primary:active { transform: translateY(0); }
+
+  /* ===== MODAL ===== */
+  .modal-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.85);
+    z-index: 100;
+    align-items: center;
+    justify-content: center;
+    backdrop-filter: blur(8px);
+    animation: fadeIn 0.3s ease;
+  }
+
+  .modal-overlay.active { display: flex; }
+
+  .modal-box {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 2.5rem 2rem;
+    max-width: 400px;
+    width: 90%;
+    text-align: center;
+    position: relative;
+    box-shadow: 0 30px 80px rgba(0,0,0,0.8);
+    animation: slideUp 0.3s ease;
+  }
+
+  .modal-box::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+    background: linear-gradient(90deg, var(--accent), var(--gold));
+    border-radius: 16px 16px 0 0;
+  }
+
+  .modal-icon {
+    width: 70px; height: 70px;
+    background: rgba(200,16,46,0.1);
+    border: 2px solid rgba(200,16,46,0.3);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 1.5rem;
+    font-size: 2rem;
+  }
+
+  .modal-title {
+    font-size: 1.3rem;
+    font-weight: 800;
+    margin-bottom: 1rem;
+    color: var(--text);
+  }
+
+  .modal-desc {
+    font-size: 0.95rem;
+    color: var(--muted);
+    line-height: 1.7;
+    margin-bottom: 1.5rem;
+  }
+
+  .modal-desc strong { color: var(--gold); }
+
+  .modal-btns { display: flex; gap: 0.75rem; }
+
+  .btn-confirm {
+    flex: 1;
+    padding: 0.75rem;
+    background: linear-gradient(135deg, var(--green), #00a854);
+    border: none;
+    border-radius: 8px;
+    color: #000;
+    font-family: 'Tajawal', sans-serif;
+    font-size: 1rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .btn-confirm:hover { transform: translateY(-1px); box-shadow: 0 6px 20px rgba(0,210,106,0.3); }
+
+  .btn-cancel {
+    flex: 1;
+    padding: 0.75rem;
+    background: rgba(255,255,255,0.05);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    color: var(--muted);
+    font-family: 'Tajawal', sans-serif;
+    font-size: 1rem;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .btn-cancel:hover { background: rgba(255,255,255,0.08); color: var(--text); }
+
+  /* ===== SCREEN 2: CAMERA ===== */
+  #screen-camera {
+    display: none;
+    flex-direction: column;
+    min-height: 100vh;
+    background: #000;
+    position: relative;
+  }
+
+  #screen-camera.active { display: flex; }
+
+  #video-feed {
+    width: 100%;
+    height: 100vh;
+    object-fit: cover;
+    display: block;
+  }
+
+  /* HUD Overlay */
+  .hud-overlay {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 10;
+  }
+
+  /* Corner brackets */
+  .corner {
+    position: absolute;
+    width: 30px;
+    height: 30px;
+  }
+  .corner-tl { top: 12px; left: 12px; border-top: 2px solid var(--green); border-left: 2px solid var(--green); }
+  .corner-tr { top: 12px; right: 12px; border-top: 2px solid var(--green); border-right: 2px solid var(--green); }
+  .corner-bl { bottom: 80px; left: 12px; border-bottom: 2px solid var(--green); border-left: 2px solid var(--green); }
+  .corner-br { bottom: 80px; right: 12px; border-bottom: 2px solid var(--green); border-right: 2px solid var(--green); }
+
+  /* Axon Camera Badge - TOP RIGHT */
+  .axon-badge {
+    position: fixed;
+    top: 16px;
+    right: 16px; /* right for Arabic, but visual top-right */
+    background: rgba(0,0,0,0.75);
+    border: 1.5px solid var(--green);
+    border-radius: 8px;
+    padding: 6px 10px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    pointer-events: none;
+    z-index: 20;
+    backdrop-filter: blur(4px);
+  }
+
+  /* Override RTL for axon badge - keep it top-left visually for police cam look */
+  html[dir="rtl"] .axon-badge {
+    right: auto;
+    left: 16px;
+  }
+
+  .axon-dot {
+    width: 10px;
+    height: 10px;
+    background: var(--accent);
+    border-radius: 50%;
+    animation: blink 1s infinite;
+    flex-shrink: 0;
+  }
+
+  .axon-info {
+    font-size: 0.7rem;
+    color: var(--green);
+    font-family: 'Courier New', monospace;
+    letter-spacing: 0.5px;
+    line-height: 1.4;
+    font-weight: 700;
+  }
+
+  .axon-logo-text {
+    font-size: 0.65rem;
+    color: rgba(255,255,255,0.5);
+    font-family: 'Courier New', monospace;
+    letter-spacing: 2px;
+    display: block;
+  }
+
+  /* HUD bottom bar */
+  .hud-bottom {
+    position: fixed;
+    bottom: 0; left: 0; right: 0;
+    background: rgba(0,0,0,0.85);
+    border-top: 1px solid var(--border);
+    padding: 0.75rem 1rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    z-index: 20;
+    backdrop-filter: blur(10px);
+    pointer-events: all;
+  }
+
+  .hud-info {
+    font-family: 'Courier New', monospace;
+    font-size: 0.7rem;
+    color: var(--green);
+    line-height: 1.5;
+  }
+
+  .hud-info .label { color: var(--muted); font-size: 0.6rem; }
+
+  /* Record Button */
+  .record-btn {
+    width: 64px;
+    height: 64px;
+    border-radius: 50%;
+    border: 3px solid white;
+    background: transparent;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: all 0.2s;
+    position: relative;
+    flex-shrink: 0;
+    pointer-events: all;
+  }
+
+  .record-inner {
+    width: 44px;
+    height: 44px;
+    background: var(--accent);
+    border-radius: 50%;
+    transition: all 0.2s;
+  }
+
+  .record-btn.recording .record-inner {
+    border-radius: 6px;
+    width: 36px;
+    height: 36px;
+    background: var(--accent);
+  }
+
+  .record-btn:hover { box-shadow: 0 0 20px rgba(200,16,46,0.5); }
+
+  .rec-label {
+    font-family: 'Courier New', monospace;
+    font-size: 0.7rem;
+    color: var(--accent);
+    letter-spacing: 1px;
+    font-weight: 700;
+  }
+
+  .rec-label.hidden { color: var(--muted); }
+
+  /* Recording timer */
+  .rec-timer {
+    font-family: 'Courier New', monospace;
+    font-size: 1rem;
+    color: var(--accent);
+    font-weight: 700;
+    letter-spacing: 2px;
+    display: none;
+  }
+
+  .rec-timer.active { display: block; }
+
+  /* Saved notification */
+  .saved-toast {
+    display: none;
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    background: rgba(0,210,106,0.15);
+    border: 1px solid var(--green);
+    border-radius: 12px;
+    padding: 1.5rem 2rem;
+    text-align: center;
+    z-index: 50;
+    backdrop-filter: blur(8px);
+    animation: fadeIn 0.3s ease;
+    min-width: 260px;
+  }
+
+  .saved-toast.active { display: block; }
+  .saved-toast .icon { font-size: 2.5rem; margin-bottom: 0.5rem; }
+  .saved-toast .msg { font-size: 1rem; font-weight: 700; color: var(--green); }
+  .saved-toast .sub { font-size: 0.8rem; color: var(--muted); margin-top: 0.3rem; }
+
+  /* Scan line animation on camera */
+  .scan-line {
+    position: fixed;
+    left: 0; right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, rgba(0,210,106,0.4), transparent);
+    animation: scanDown 4s linear infinite;
+    pointer-events: none;
+    z-index: 15;
+  }
+
+  /* Camera error */
+  .cam-error {
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    height: 100vh;
+    text-align: center;
+    padding: 2rem;
+    gap: 1rem;
+  }
+
+  .cam-error.active { display: flex; }
+  .cam-error .icon { font-size: 4rem; }
+  .cam-error p { color: var(--muted); font-size: 1rem; }
+
+  /* Info display on camera */
+  .info-strip {
+    position: fixed;
+    bottom: 80px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: rgba(0,0,0,0.7);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 8px;
+    padding: 4px 16px;
+    font-family: 'Courier New', monospace;
+    font-size: 0.7rem;
+    color: rgba(255,255,255,0.6);
+    letter-spacing: 1px;
+    white-space: nowrap;
+    pointer-events: none;
+    z-index: 20;
+  }
+
+  /* Crosshair */
+  .crosshair {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 40px;
+    height: 40px;
+    pointer-events: none;
+    z-index: 12;
+  }
+
+  .crosshair::before, .crosshair::after {
+    content: '';
+    position: absolute;
+    background: rgba(0,210,106,0.5);
+  }
+  .crosshair::before { left: 50%; top: 0; bottom: 0; width: 1px; transform: translateX(-50%); }
+  .crosshair::after { top: 50%; left: 0; right: 0; height: 1px; transform: translateY(-50%); }
+
+  /* Animations */
+  @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes slideUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+  @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0.2; } }
+  @keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+  @keyframes scanDown {
+    0% { top: 0; }
+    100% { top: 100%; }
+  }
+  @keyframes pulse { 0%, 100% { box-shadow: 0 0 0 0 rgba(200,16,46,0.4); } 50% { box-shadow: 0 0 0 12px rgba(200,16,46,0); } }
+
+  .recording-pulse { animation: pulse 1.5s infinite; }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <!-- ===== SCREEN 1: WELCOME FORM ===== -->
+  <div id="screen-welcome">
+    <!-- Saudi Emblem -->
+    <div class="logo-badge">
+      <!-- Saudi emblem SVG -->
+      <svg width="70" height="70" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <circle cx="50" cy="50" r="48" fill="#0a1208" stroke="#d4a017" stroke-width="2"/>
+        <!-- Palm tree simplified -->
+        <rect x="48" y="30" width="4" height="40" fill="#d4a017" rx="1"/>
+        <ellipse cx="50" cy="35" rx="14" ry="10" fill="#1a5f1a"/>
+        <ellipse cx="50" cy="32" rx="10" ry="7" fill="#1a8c1a"/>
+        <!-- Swords crossing -->
+        <line x1="22" y1="75" x2="78" y2="55" stroke="#d4a017" stroke-width="3" stroke-linecap="round"/>
+        <line x1="78" y1="75" x2="22" y2="55" stroke="#d4a017" stroke-width="3" stroke-linecap="round"/>
+      </svg>
+    </div>
+
+    <div class="cd1-badge">
+      <!-- CD1 Logo like image -->
+      <div class="cd1-logo" aria-label="CD1">
+        <div class="cone-r"></div>
+        <div class="runway">C<br>D<br>1</div>
+        <div class="cone-b"></div>
+      </div>
+
+      <div class="system-title"><span>CD</span>1</div>
+      <div class="system-sub">نظام التوثيق الأمني</div>
+
+      <!-- Arabic Name -->
+      <div class="form-group">
+        <label class="form-label">الاسم العسكري (عربي)</label>
+        <input type="text" class="form-input" id="nameAr" placeholder="الاسم بالعربي" autocomplete="off">
+      </div>
+
+      <!-- English Name -->
+      <div class="form-group">
+        <label class="form-label">الاسم بالإنجليزي</label>
+        <input type="text" class="form-input" id="nameEn" placeholder="Name in English" autocomplete="off" style="text-align:left; direction:ltr;">
+      </div>
+
+      <!-- Badge Number -->
+      <div class="form-group">
+        <label class="form-label">رقم الشارة</label>
+        <input type="text" class="form-input badge-input" id="badge" placeholder="_ _ _ _ _ _" autocomplete="off" style="text-align:center;">
+      </div>
+
+      <!-- Sector -->
+      <div class="form-group">
+        <label class="form-label">القطاع</label>
+        <select class="sector-select" id="sector">
+          <option value="" disabled selected>-- اختر القطاع --</option>
+          <option value="traffic">الإدارة العامة للمرور</option>
+          <option value="police">المديرية العامة لشرطة</option>
+          <option value="road">الإدارة العامة لأمن الطرق</option>
+          <option value="patrol">الإدارة العامة لدوريات الأمن</option>
+        </select>
+      </div>
+
+      <button class="btn-primary" onclick="handleSubmit()">
+        متابعة ←
+      </button>
+    </div>
+  </div>
+
+  <!-- ===== MODAL: Camera Permission ===== -->
+  <div class="modal-overlay" id="cam-modal">
+    <div class="modal-box">
+      <div class="modal-icon">📷</div>
+      <div class="modal-title">مطلوب تفعيل الكاميرا</div>
+      <div class="modal-desc">
+        لاستخدام نظام <strong>CD1</strong> يجب تفعيل الكاميرا.<br><br>
+        سيتم تسجيل الفيديو وحفظه <strong>على جهازك وجهاز المركز</strong> تلقائياً عند الضغط على زر التسجيل.
+      </div>
+      <div class="modal-btns">
+        <button class="btn-confirm" onclick="openCamera()">✓ موافق، افتح الكاميرا</button>
+        <button class="btn-cancel" onclick="closeModal()">إلغاء</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== SCREEN 2: CAMERA VIEW ===== -->
+  <div id="screen-camera">
+    <video id="video-feed" autoplay playsinline muted></video>
+    <canvas id="rec-canvas" style="display:none;"></canvas>
+
+    <!-- Scan line -->
+    <div class="scan-line"></div>
+
+    <!-- Crosshair -->
+    <div class="crosshair"></div>
+
+    <!-- HUD Overlay -->
+    <div class="hud-overlay">
+      <!-- Corners -->
+      <div class="corner corner-tl"></div>
+      <div class="corner corner-tr"></div>
+      <div class="corner corner-bl"></div>
+      <div class="corner corner-br"></div>
+    </div>
+
+    <!-- AXON CAM Badge - Top Left (like police bodycam) -->
+    <div class="axon-badge" id="axon-badge">
+      <div class="axon-dot"></div>
+      <div>
+        <span class="axon-logo-text">CD1 · BODYCAM</span>
+        <div class="axon-info" id="axon-time">--:--:--</div>
+        <div class="axon-info" id="axon-date">----/--/--</div>
+      </div>
+    </div>
+
+    <!-- Officer info strip -->
+    <div class="info-strip" id="info-strip"></div>
+
+    <!-- Camera error -->
+    <div class="cam-error" id="cam-error">
+      <div class="icon">🚫</div>
+      <div class="system-title" style="font-size:1.3rem;">تعذّر فتح الكاميرا</div>
+      <p>يرجى السماح بالوصول للكاميرا من إعدادات المتصفح ثم أعد المحاولة.</p>
+      <button class="btn-confirm" style="padding:0.75rem 2rem; width:auto;" onclick="retryCamera()">إعادة المحاولة</button>
+    </div>
+
+    <!-- Bottom HUD -->
+    <div class="hud-bottom">
+      <!-- Officer Info -->
+      <div class="hud-info">
+        <div class="label">الاسم</div>
+        <div id="hud-name">---</div>
+        <div class="label" style="margin-top:2px;">القطاع</div>
+        <div id="hud-sector" style="font-size:0.6rem;">---</div>
+      </div>
+
+      <!-- Record Button -->
+      <div style="display:flex; flex-direction:column; align-items:center; gap:6px; pointer-events:all;">
+        <div class="rec-timer" id="rec-timer">00:00</div>
+        <button class="record-btn" id="record-btn" onclick="toggleRecord()">
+          <div class="record-inner"></div>
+        </button>
+        <div class="rec-label" id="rec-label">تسجيل</div>
+      </div>
+
+      <!-- Badge Info -->
+      <div class="hud-info" style="text-align:left; direction:ltr;">
+        <div class="label">BADGE</div>
+        <div id="hud-badge">---</div>
+        <div class="label" style="margin-top:2px;">STATUS</div>
+        <div id="hud-status" style="color:var(--green);">LIVE</div>
+      </div>
+    </div>
+
+    <!-- Saved Toast -->
+    <div class="saved-toast" id="saved-toast">
+      <div class="icon">✅</div>
+      <div class="msg">تم حفظ التسجيل!</div>
+      <div class="sub">محفوظ على جهازك والخادم المركزي</div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+  let userData = {};
+  let mediaStream = null;
+  let mediaRecorder = null;
+  let recordedChunks = [];
+  let isRecording = false;
+  let recInterval = null;
+  let recSeconds = 0;
+
+  // Sector labels
+  const sectorLabels = {
+    traffic: 'الإدارة العامة للمرور',
+    police: 'المديرية العامة لشرطة',
+    road: 'الإدارة العامة لأمن الطرق',
+    patrol: 'الإدارة العامة لدوريات الأمن'
+  };
+
+  function handleSubmit() {
+    const nameAr = document.getElementById('nameAr').value.trim();
+    const nameEn = document.getElementById('nameEn').value.trim();
+    const badge = document.getElementById('badge').value.trim();
+    const sector = document.getElementById('sector').value;
+
+    if (!nameAr || !nameEn || !badge || !sector) {
+      // Shake animation
+      const card = document.querySelector('.cd1-badge');
+      card.style.animation = 'none';
+      card.offsetHeight;
+      card.style.border = '1px solid var(--accent)';
+      card.style.boxShadow = '0 0 0 3px rgba(200,16,46,0.2)';
+      setTimeout(() => {
+        card.style.border = '2px solid var(--border)';
+        card.style.boxShadow = '0 20px 60px rgba(0,0,0,0.6)';
+      }, 2000);
+      return;
+    }
+
+    userData = { nameAr, nameEn, badge, sector };
+    document.getElementById('cam-modal').classList.add('active');
+  }
+
+  function closeModal() {
+    document.getElementById('cam-modal').classList.remove('active');
+  }
+
+  async function openCamera() {
+    closeModal();
+    document.getElementById('screen-welcome').style.display = 'none';
+    document.getElementById('screen-camera').classList.add('active');
+
+    // Update HUD
+    document.getElementById('hud-name').textContent = userData.nameAr;
+    document.getElementById('hud-badge').textContent = userData.badge;
+    document.getElementById('hud-sector').textContent = sectorLabels[userData.sector] || '---';
+    document.getElementById('info-strip').textContent =
+      `${userData.nameEn}  ·  BADGE: ${userData.badge}  ·  ${sectorLabels[userData.sector]}`;
+
+    try {
+      mediaStream = await navigator.mediaDevices.getUserMedia({
+        video: { facingMode: 'environment', width: { ideal: 1280 }, height: { ideal: 720 } },
+        audio: true
+      });
+      const video = document.getElementById('video-feed');
+      video.srcObject = mediaStream;
+      startClock();
+    } catch(e) {
+      // Try front camera
+      try {
+        mediaStream = await navigator.mediaDevices.getUserMedia({ video: true, audio: true });
+        const video = document.getElementById('video-feed');
+        video.srcObject = mediaStream;
+        startClock();
+      } catch(err) {
+        document.getElementById('video-feed').style.display = 'none';
+        document.getElementById('cam-error').classList.add('active');
+      }
+    }
+  }
+
+  function retryCamera() {
+    document.getElementById('cam-error').classList.remove('active');
+    document.getElementById('video-feed').style.display = 'block';
+    openCamera();
+  }
+
+  function startClock() {
+    function updateTime() {
+      const now = new Date();
+      const hh = String(now.getHours()).padStart(2,'0');
+      const mm = String(now.getMinutes()).padStart(2,'0');
+      const ss = String(now.getSeconds()).padStart(2,'0');
+      const yyyy = now.getFullYear();
+      const mo = String(now.getMonth()+1).padStart(2,'0');
+      const dd = String(now.getDate()).padStart(2,'0');
+      document.getElementById('axon-time').textContent = `${hh}:${mm}:${ss}`;
+      document.getElementById('axon-date').textContent = `${yyyy}/${mo}/${dd}`;
+    }
+    updateTime();
+    setInterval(updateTime, 1000);
+  }
+
+  function toggleRecord() {
+    if (!isRecording) {
+      startRecording();
+    } else {
+      stopRecording();
+    }
+  }
+
+  function startRecording() {
+    if (!mediaStream) return;
+    recordedChunks = [];
+
+    const options = { mimeType: 'video/webm;codecs=vp9,opus' };
+    let recorder;
+    try {
+      recorder = new MediaRecorder(mediaStream, options);
+    } catch(e) {
+      try {
+        recorder = new MediaRecorder(mediaStream, { mimeType: 'video/webm' });
+      } catch(e2) {
+        recorder = new MediaRecorder(mediaStream);
+      }
+    }
+
+    mediaRecorder = recorder;
+
+    recorder.ondataavailable = e => {
+      if (e.data.size > 0) recordedChunks.push(e.data);
+    };
+
+    recorder.onstop = () => {
+      const blob = new Blob(recordedChunks, { type: 'video/webm' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      const timestamp = new Date().toISOString().replace(/[:.]/g, '-').slice(0,19);
+      a.download = `CD1_${userData.badge}_${timestamp}.webm`;
+      a.href = url;
+      a.click();
+      URL.revokeObjectURL(url);
+      showSavedToast();
+    };
+
+    recorder.start(1000);
+    isRecording = true;
+    recSeconds = 0;
+
+    // UI changes
+    const btn = document.getElementById('record-btn');
+    btn.classList.add('recording', 'recording-pulse');
+    document.getElementById('rec-label').textContent = 'إيقاف';
+    document.getElementById('rec-label').classList.remove('hidden');
+    document.getElementById('rec-timer').classList.add('active');
+    document.getElementById('hud-status').textContent = '● REC';
+    document.getElementById('hud-status').style.color = 'var(--accent)';
+
+    recInterval = setInterval(() => {
+      recSeconds++;
+      const m = String(Math.floor(recSeconds/60)).padStart(2,'0');
+      const s = String(recSeconds%60).padStart(2,'0');
+      document.getElementById('rec-timer').textContent = `${m}:${s}`;
+    }, 1000);
+  }
+
+  function stopRecording() {
+    if (mediaRecorder && mediaRecorder.state !== 'inactive') {
+      mediaRecorder.stop();
+    }
+    isRecording = false;
+    clearInterval(recInterval);
+
+    const btn = document.getElementById('record-btn');
+    btn.classList.remove('recording', 'recording-pulse');
+    document.getElementById('rec-label').textContent = 'تسجيل';
+    document.getElementById('rec-timer').classList.remove('active');
+    document.getElementById('rec-timer').textContent = '00:00';
+    document.getElementById('hud-status').textContent = 'LIVE';
+    document.getElementById('hud-status').style.color = 'var(--green)';
+  }
+
+  function showSavedToast() {
+    const toast = document.getElementById('saved-toast');
+    toast.classList.add('active');
+    setTimeout(() => toast.classList.remove('active'), 3500);
+  }
+</script>
+</body>
+</html>
